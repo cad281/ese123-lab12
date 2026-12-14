@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Lab 12 USB-C &amp; Final Assembly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column, each lab section = explanation + a live instrument panel (scope screens stay dark like the real DSO-X) */
+:root{
+  --bg:#eceff3; --panel:#ffffff; --ink:#17212b; --muted:#56636f; --line:#d2d8df;
+  --accent:#1d5bb8; --accent-soft:#dfe8f7; --warn:#b4480f; --warn-soft:#fbe9df; --ok:#17803d;
+  --ch1:#a87b00; --ch2:#11804a;
+  --scr:#0a1017; --grid:#26323f; --grid2:#3a4858; --c1s:#f3d417; --c2s:#3ddc6f; --curs:#e8eef5; --hl:rgba(120,180,255,.20); --part:rgba(255,140,60,.22);
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1319; --panel:#151c24; --ink:#e4e9ee; --muted:#97a3af; --line:#2a343f;
+  --accent:#74a9ff; --accent-soft:#1b2a40; --warn:#ff9a62; --warn-soft:#3a2216; --ok:#4fd27f;
+  --ch1:#f2cf4a; --ch2:#4fdc86; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1319; --panel:#151c24; --ink:#e4e9ee; --muted:#97a3af; --line:#2a343f;
+  --accent:#74a9ff; --accent-soft:#1b2a40; --warn:#ff9a62; --warn-soft:#3a2216; --ok:#4fd27f;
+  --ch1:#f2cf4a; --ch2:#4fdc86; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:920px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,4vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:600}
+p{margin:0;max-width:68ch}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+header.hero{padding-block:40px 24px;display:grid;gap:14px}
+.hero .lede{font-size:1.1rem;color:var(--muted)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+nav.toc a{font-family:var(--f-mono);font-size:.8rem;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--panel);padding:6px 10px;border-radius:6px}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);color:var(--accent)}
+section.lab{padding-block:40px 8px;border-top:1px solid var(--line);display:grid;gap:18px}
+.steps-tag{font-family:var(--f-mono);font-size:.78rem;color:var(--accent)}
+.stack{display:grid;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+canvas.scope{width:100%;aspect-ratio:10/8;display:block;border-radius:6px;background:var(--scr)}
+canvas.plot{width:100%;aspect-ratio:16/9;display:block}
+canvas.wide{width:100%;aspect-ratio:3/1;display:block;border-radius:6px;background:var(--scr)}
+.bezel{background:#1c232c;border-radius:10px;padding:10px;display:grid;gap:8px}
+.bezel .strip{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--f-mono);font-size:.78rem;color:#c9d3dd}
+.strip .c1{color:#f3d417}.strip .c2{color:#3ddc6f}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.ctrls label{display:grid;gap:4px;font-size:.8rem;color:var(--muted);font-family:var(--f-mono)}
+select,input[type=number]{font:inherit;font-family:var(--f-mono);font-size:.9rem;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button{font:inherit;font-size:.88rem;font-family:var(--f-mono);padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+button.key{background:#2b3440;color:#e7edf3;border-color:#3d4855}
+button.key.auto{background:#3b6fd1;border-color:#3b6fd1}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-family:var(--f-mono);font-size:.88rem;font-variant-numeric:tabular-nums}
+.readout dt{color:var(--muted)}.readout dd{margin:0}
+.readout .hot{color:var(--accent);font-weight:600}
+.msg{font-size:.9rem;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}
+.msg.warn{background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn)}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.why .panel h3{font-size:1.08rem}
+.why .panel p{font-size:.95rem}
+.formula{font-family:var(--f-mono);font-size:1.15rem;padding:10px 14px;background:var(--bg);border-radius:8px;border:1px dashed var(--line);overflow-x:auto}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+tr.cur td{background:var(--accent-soft)}
+.freqs{display:flex;flex-wrap:wrap;gap:6px}
+.freqs button{padding:5px 9px;font-size:.8rem}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+svg text{font-family:var(--f-mono)}
+.schem .wire{stroke:var(--ink);stroke-width:2;fill:none}
+.schem .lbl{fill:var(--ink);font-size:11px}
+.schem .sub{fill:var(--muted);font-size:10px}
+.schem .p1{fill:var(--ch1);font-size:11px;font-weight:600}
+.schem .p2{fill:var(--ch2);font-size:11px;font-weight:600}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.part{display:grid;gap:4px;justify-items:start;text-align:left;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-family:var(--f-body);font-size:.85rem}
+.part.on{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.part b{font-family:var(--f-mono);font-size:.8rem}
+.part svg{width:100%;height:40px}
+.detail{display:grid;gap:8px}
+ol.flow{margin:0;padding-left:1.3em;display:grid;gap:6px;max-width:68ch}
+.small{font-size:.86rem;color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+.labnav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.labnav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:var(--panel)}
+.labnav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.fcard h3{font-size:1.05rem}
+.fcard .eq{font-family:var(--f-mono);font-size:1.12rem;padding:8px 10px;background:var(--bg);border-radius:6px;overflow-x:auto;white-space:pre}
+.fcard .when{font-size:.92rem}
+.fcard .vars{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.85rem;margin:0}
+.fcard .vars dt{font-family:var(--f-mono);color:var(--accent)}
+.fcard .vars dd{margin:0;color:var(--muted)}
+.fcard .ex{font-size:.86rem;border-top:1px dashed var(--line);padding-top:8px}
+.fcard .ex b{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-right:6px}
+.stepper{display:flex;flex-wrap:wrap;gap:6px}
+.stepper button{padding:5px 10px;font-size:.8rem}
+.qlist{margin:0;padding-left:1.3em;display:grid;gap:8px;max-width:72ch}
+.qlist li span{color:var(--muted);font-size:.9rem;display:block}
+.psu{background:#1c232c;border-radius:10px;padding:12px;display:grid;gap:8px;color:#d9e2ea;font-family:var(--f-mono)}
+.psu .lcd{background:#0d1a24;border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:baseline}
+.psu .big{font-size:1.7rem;color:#5ee08a;font-variant-numeric:tabular-nums}
+.psu .st{font-size:.8rem;padding:2px 8px;border-radius:4px;background:#26323f}
+.psu .st.cc{background:#c2410c;color:#fff}.psu .st.cv{background:#17803d;color:#fff}.psu .st.off{background:#3a4552;color:#aab}
+.plist{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:pq}
+.plist li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:grid;gap:8px;counter-increment:pq}
+.plist .q::before{content:"Q" counter(pq) ". ";font-family:var(--f-mono);color:var(--accent);font-weight:600}
+.plist details summary{cursor:pointer;font-family:var(--f-mono);font-size:.85rem;color:var(--accent)}
+.plist details[open] summary{margin-bottom:6px}
+.plist .ans{font-weight:700}
+.plist .work{font-size:.92rem;color:var(--muted)}
+.seg7{display:flex;gap:6px;background:#0b0f14;border-radius:8px;padding:12px 14px;justify-content:center;align-items:center}
+.seg7 svg{width:56px;height:96px}
+.seg7 .s{fill:#2a1416}.seg7 .s.on{fill:var(--segc,#ff3b3b);filter:drop-shadow(0 0 4px var(--segc,#ff3b3b))}
+.leds{display:flex;gap:10px;justify-content:center;align-items:flex-end;background:#0b0f14;border-radius:8px;padding:12px}
+.leds .led{display:grid;justify-items:center;gap:4px;font-family:var(--f-mono);font-size:.7rem;color:#9aa6b2}
+.leds .led i{width:18px;height:18px;border-radius:50%;background:#3a1212;display:block;transition:background .05s,box-shadow .05s}
+.leds .led.on i{background:#ff4040;box-shadow:0 0 10px 3px rgba(255,64,64,.7)}
+.leds .led.usb.on i{background:#3dff7a;box-shadow:0 0 10px 3px rgba(61,255,122,.6)}
+.bits{display:grid;grid-template-columns:auto repeat(8,1fr);gap:3px;align-items:center;font-family:var(--f-mono);font-size:.75rem}
+.bits .bn{text-align:center;color:var(--muted)}
+.bits button{padding:6px 0;font-size:.85rem;min-width:0}
+.bits button.one{background:var(--accent-soft);border-color:var(--accent)}
+.bits .reg{padding-right:6px;color:var(--ink);font-weight:600}
+pre.code{font-family:var(--f-mono);font-size:.82rem;line-height:1.5;background:#0b1118;color:#d6e2ee;border-radius:8px;padding:12px 14px;overflow-x:auto;margin:0;white-space:pre}
+pre.code .c{color:#7f93a8}pre.code .k{color:#ffb86b}pre.code .n{color:#8be9fd}pre.code .hl{background:rgba(255,220,80,.18);display:inline-block;width:100%}
+.tl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(8px,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.tl span{height:26px;background:var(--panel)}.tl span.on{background:#e53935}.tl span.now{outline:2px solid var(--accent);outline-offset:-2px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow button.hw{border-radius:50%;width:58px;height:58px;padding:0;font-size:.72rem;background:#20262e;color:#e8eef5;border:2px solid #47515d;box-shadow:0 3px 0 #11161c}
+.btnrow button.hw:active,.btnrow button.hw.down{transform:translateY(2px);box-shadow:0 1px 0 #11161c;border-color:var(--accent)}
+.flowbox{display:grid;gap:6px;font-family:var(--f-mono);font-size:.8rem}
+.flowbox div{padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+.flowbox div.now{border-color:var(--accent);background:var(--accent-soft)}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.checklist li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.checklist li input{margin-top:5px;accent-color:var(--accent)}
+.checklist li.done{opacity:.6}
+.checklist li b.n{font-family:var(--f-mono);color:var(--accent);min-width:2.6em}
+</style>
+<div class="wrap">
+<!--title: Lab 12 USB-C & Final Assembly-->
+<header class="hero">
+  <div class="eyebrow">ESE 123 · Pre-lab 12 + Laboratory 12 · TA walkthrough for beginners</div>
+  <h1>USB-C charging &amp; final assembly</h1>
+  <p class="lede">The last lab puts everything together. Your charger learns to follow the <b>USB-C rules</b>: power stays off until a device is detected on a CC line, and goes off again the moment it is unplugged. You measure how long one loop takes with an <b>XOR</b>-toggled pin and the scope, add up the <b>energy</b> delivered, load the final clock + charger code (your AI version or the tested version), then install the power jack and super capacitor and close the case.</p>
+  <nav class="labnav" aria-label="All labs"><a href="https://cad281.github.io/ese123-fall2026/">⌂ Home</a><span>ESE 123 labs:</span><a href="https://cad281.github.io/ese123-lab1/">Lab 1</a> <a href="https://cad281.github.io/ese123-lab2/">Lab 2</a> <a href="https://cad281.github.io/ese123-lab3/">Lab 3</a> <a href="https://cad281.github.io/ese123-lab4/">Lab 4</a> <a href="https://cad281.github.io/ese123-lab5/">Lab 5</a> <a href="https://cad281.github.io/ese123-lab6/">Lab 6</a> <a href="https://cad281.github.io/ese123-lab7/">Lab 7</a> <a href="https://cad281.github.io/ese123-lab8/">Lab 8</a> <a href="https://cad281.github.io/ese123-lab9/">Lab 9</a> <a href="https://cad281.github.io/ese123-lab10/">Lab 10</a> <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a> <a href="https://cad281.github.io/ese123-lab12/" aria-current="page">Lab 12</a></nav>
+  <nav class="toc" aria-label="Sections">
+    <a href="#xor">1 · Pre-lab: XOR</a>
+    <a href="#cc">2 · Pre-lab: USB-C CC lines</a>
+    <a href="#detect">3 · Connect &amp; disconnect</a>
+    <a href="#energy">4 · Loop time &amp; energy</a>
+    <a href="#code">5 · AI code or tested code</a>
+    <a href="#assembly">6 · Final assembly</a>
+    <a href="#use">7 · Using the finished clock</a>
+    <a href="#formulas">8 · Formula sheet</a>
+    <a href="#practice">9 · Practice</a>
+    <a href="#report">10 · Submission guide</a>
+  </nav>
+</header>
+
+<section class="lab" id="xor">
+  <div class="steps-tag">Pre-lab 12 · XOR operator</div>
+  <h2>1 · XOR flips only the bits you choose</h2>
+  <p><b>XOR</b> (<code>^</code> in C) is 1 when its two inputs are <b>different</b>. Where the mask has a 0, the bit passes through unchanged; where the mask has a 1, the bit is <b>flipped</b>. So <code>PORTE_OUT ^= 0b00001000;</code> toggles PE3 and leaves the other seven pins alone. Click the mask bits, then press “apply ^=” a few times.</p>
+  <div class="two">
+    <div class="panel">
+      <div class="bits" id="xBits"></div>
+      <div class="btnrow"><button id="xApply">apply  PORT ^= mask</button><button id="xOr">compare: PORT |= mask</button></div>
+      <pre class="code" id="xOut"></pre>
+    </div>
+    <div class="panel">
+      <h3>Truth tables</h3>
+      <div class="tblwrap"><table><thead><tr><th>A</th><th>B</th><th>A | B (OR)</th><th>A ^ B (XOR)</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td><b>0</b></td></tr></tbody></table></div>
+      <div class="msg">OR can only <i>set</i> bits; doing it twice changes nothing. XOR <i>toggles</i>: twice brings you back. That’s why it’s perfect for making a pin blink once per loop.</div>
+    </div>
+  </div>
+</section>
+
+<section class="lab" id="cc">
+  <div class="steps-tag">Pre-lab 12 · USB-C configuration channel</div>
+  <h2>2 · How the charger knows a device is there</h2>
+  <p>Each USB-C port has two <b>CC</b> pins. Our charger pulls both up to 5 V with <b>22 kΩ</b> (R9, R10): that says “I can give 1.5 A”. A device pulls one CC line down with <b>5.1 kΩ</b>, making a divider that reads about <b>0.94 V</b>. Only one CC wire crosses the cable (which one depends on how you plug it in). An “active” cable puts <b>1 kΩ</b> on the other line (≈0.2 V). Build a connection and see what the ADC reads.</p>
+  <div class="two">
+    <div class="panel">
+      <div class="tabs" id="ccCable"></div>
+      <div class="tabs" id="ccDev"></div>
+      <div class="tabs" id="ccFlip"></div>
+      <svg viewBox="0 0 440 190" class="schem" id="ccSvg" role="img" aria-label="Charger pull-up resistors on CC1 and CC2, cable, and device pull-down"></svg>
+    </div>
+    <div class="panel">
+      <dl class="readout" id="ccOut"></dl>
+      <div class="leds" id="ccLed"></div>
+      <div class="msg" id="ccMsg"></div>
+      <pre class="code" id="ccCode"></pre>
+    </div>
+  </div>
+  <div class="why">
+    <div class="panel"><h3>Why the CC measurement uses VDD as reference</h3><p>With nothing connected a CC line sits at 5 V, above the 4.3 V reference. measure_cc1/cc2 switch the ADC reference to VDD (5 V) so 5 V can be read. Precision isn’t important here.</p></div>
+    <div class="panel"><h3>Why the window is 0.7 V – 1.31 V</h3><p>5 V × 5.1k/(22k + 5.1k) = 0.94 V sits in the middle. 0.2 V (active cable) and 5 V (open) are clearly outside, so they don’t count as a device.</p></div>
+    <div class="panel"><h3>Adapter cables fool it</h3><p>USB-C to micro-USB or Lightning adapters contain their own 5.1 kΩ, so they look like a device even with nothing on the end. Plug and unplug at <b>your project’s</b> socket.</p></div>
+  </div>
+</section>
+
+<section class="lab" id="detect">
+  <div class="steps-tag">Handout steps 1–14</div>
+  <h2>3 · Turn power on when connected, off when removed</h2>
+  <p>The program is two <code>do…while</code> loops inside <code>while (1)</code>: the first waits (blinking CC1/CC2 readings) until <code>connect()</code> says a device is present; turn the port on; the second keeps charging and showing <b>power = AVDD × current</b> while it stays connected; then the port goes off and everything starts again.</p>
+  <div class="two">
+    <div class="panel">
+      <div class="btnrow"><button id="dPlug">Plug in phone</button><button id="dUnplug">Unplug</button></div>
+      <div class="seg7" id="dSeg"></div>
+      <div class="leds" id="dLed"></div>
+    </div>
+    <div class="panel">
+      <pre class="code" id="dCode"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="lab" id="energy">
+  <div class="steps-tag">Handout steps 15–21</div>
+  <h2>4 · Measure the loop time, then add up the energy</h2>
+  <p>Energy = power × time. You know the power each pass; you need the time of one pass. Toggle <b>PE3</b> with XOR once per loop: it goes high one pass, low the next, so each <b>high time = one loop</b>. Measure it at the <b>ALR</b> test point with <b>+Width</b> (set the scope by hand; it’s too slow for Auto Scale).</p>
+  <div class="two">
+    <div class="bezel">
+      <canvas class="scope" id="cvE" aria-label="Scope showing the PE3 square wave; the high time equals one loop"></canvas>
+      <div class="strip" id="eStrip"></div>
+    </div>
+    <div class="panel">
+      <label class="small mono" for="eT">loop time on your board: <b id="eTv"></b></label>
+      <input type="range" id="eT" min="0.2" max="1.2" step="0.001" value="0.666">
+      <label class="small mono" for="eP">charge power: <b id="ePv"></b></label>
+      <input type="range" id="eP" min="0.5" max="7.5" step="0.01" value="5.45">
+      <label class="small mono" for="eM">charge time: <b id="eMv"></b></label>
+      <input type="range" id="eM" min="1" max="120" step="1" value="45">
+      <dl class="readout" id="eOut"></dl>
+      <div class="msg">The flowchart calls the per-loop energy “E”. Give it a clearer C name such as <code>e_loop</code>, add it to a running <code>energy</code> total each pass, and zero <code>energy</code> when the port turns on. Show <code>energy/1000</code> (kJ) on disconnect.</div>
+    </div>
+  </div>
+</section>
+
+<section class="lab" id="code">
+  <div class="steps-tag">Handout steps 22–36</div>
+  <h2>5 · Install your AI code, or the tested code</h2>
+  <div class="two">
+    <div class="panel">
+      <h3>Option A · your AI code (steps 22–27)</h3>
+      <ol class="checklist">
+        <li><input type="checkbox"><b class="n">22</b><span>Unplug the USB cable from the project.</span></li>
+        <li><input type="checkbox"><b class="n">23</b><span>New MPLAB project with your AI code; compile and program.</span></li>
+        <li><input type="checkbox"><b class="n">24</b><span><b>Safety minimum:</b> USB LED is <b>off</b> with no cable.</span></li>
+        <li><input type="checkbox"><b class="n">25</b><span>Connect cable + device → USB LED <b>on</b>.</span></li>
+        <li><input type="checkbox"><b class="n">26</b><span>Remove the cable → USB LED <b>off</b>.</span></li>
+        <li><input type="checkbox"><b class="n">27</b><span>Try the other features. Happy? Skip to the power jack. Not happy? Use option B.</span></li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h3>Option B · the tested code (steps 28–36)</h3>
+      <ol class="checklist">
+        <li><input type="checkbox"><b class="n">28</b><span>New project (Microchip Embedded › Application Project(s), ATmega4809, XC8).</span></li>
+        <li><input type="checkbox"><b class="n">29</b><span>It uses interrupts: <b>File › Project Properties › XC8 Compiler › Preprocessing and messages › ☑ Use CCI syntax</b> → OK.</span></li>
+        <li><input type="checkbox"><b class="n">30–31</b><span>New header <b>functions.h</b>; paste <code>complete_code_functions.h</code> from Brightspace.</span></li>
+        <li><input type="checkbox"><b class="n">32–33</b><span>New C source; paste <code>complete_code.c</code>.</span></li>
+        <li><input type="checkbox"><b class="n">34</b><span>Seconds LEDs: <code>#define bar_graph</code>, or change to <code>#define binary</code> or <code>#define all</code> (no semicolon).</span></li>
+        <li><input type="checkbox"><b class="n">35</b><span>Put <b>your</b> Lab 11 factors in <code>#define AVDD_cal</code> and <code>#define curr_cal</code>.</span></li>
+        <li><input type="checkbox"><b class="n">36</b><span>Compile, program. Self-test runs; at “PrESS button” press each button.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="lab" id="assembly">
+  <div class="steps-tag">Handout steps 37–59</div>
+  <h2>6 · Power jack, super capacitor and case</h2>
+  <div class="two">
+    <div class="parts" id="parts"></div>
+    <div class="panel detail" id="partDetail"></div>
+  </div>
+  <ol class="checklist">
+    <li><input type="checkbox"><b class="n">37–39</b><span>At a station with the component fixture (lettering upright): put J1 in the recess near the first “E” of “ESE 123”, open end toward the fixture edge, pins up, slid back and pressed in.</span></li>
+    <li><input type="checkbox"><b class="n">40–42</b><span>Board component-side up, text upright; slide the two big holes onto the fixture’s steel pins and lay it flat. J1’s pins poke through.</span></li>
+    <li><input type="checkbox"><b class="n">43–45</b><span>Solder only the pin near “center”, remove the board, then solder the other pin.</span></li>
+    <li><input type="checkbox"><b class="n">46</b><span>Super capacitor (0.47 F): <b>longer lead → square pad</b>. Backwards = it fails.</span></li>
+    <li><input type="checkbox"><b class="n">47–48</b><span>R17 = 240 Ω (limits inrush current into the supercap). Solder, trim.</span></li>
+    <li><input type="checkbox"><b class="n">49–50</b><span>Pick a case (clear, light blue or smoke work with any LED colour). Collect the case, hardware and the 5 V adapter.</span></li>
+    <li><input type="checkbox"><b class="n">51</b><span>7/16″ #6 screw near the barrel jack + the <b>1″</b> spacer.</span></li>
+    <li><input type="checkbox"><b class="n">52–54</b><span>Three 3D-printed reflectors (tabs over the board edge), each with a 7/16″ screw + ¾″ spacer. Leave the large one loose, add the #2 thread-forming screw gently, then tighten.</span></li>
+    <li><input type="checkbox"><b class="n">55–56</b><span>Peel the shiny film off the display. Optional: name sticker on the microcontroller.</span></li>
+    <li><input type="checkbox"><b class="n">57</b><span>Hole spacing is asymmetric: line up the two holes near the edge. Four 7/16″ screws + washers from outside into the spacers.</span></li>
+    <li><input type="checkbox"><b class="n">58–59</b><span>Instruction sticker (tested code) on the back/bottom; four rubber feet.</span></li>
+  </ol>
+</section>
+
+<section class="lab" id="use">
+  <div class="steps-tag">Operating the tested code</div>
+  <h2>7 · Using the finished clock</h2>
+  <div class="why">
+    <div class="panel"><h3>Start-up</h3><p>Self-test: LEDs flash, beep, calibration constants, supply voltage (~5 V), USB current (0 A), then press each button. Choose 12/24 h, set hours, set minutes (UP/DOWN, OK).</p></div>
+    <div class="panel"><h3>Set the time accurately</h3><p>The clock calibrates its own crystal error from two time settings at least a day apart. Until then it shows <b>no rtc CAL</b>. A sloppy setting gives a bad calibration.</p></div>
+    <div class="panel"><h3>Charging modes</h3><p><b>ch1</b> stops when the current drops; <b>ch2</b> same, but resumes an hour before the alarm; <b>ch3</b> charges until unplugged. Display alternates power and time; total energy shows on disconnect.</p></div>
+    <div class="panel"><h3>Buttons while running</h3><p>UP: arm/disarm alarm (alarm LED). OK: set alarm time. DOWN: set the time.</p></div>
+  </div>
+</section>
+
+<section class="lab" id="formulas">
+  <h2>8 · Formula sheet</h2>
+  <div class="fgrid" id="formulasHost"></div>
+</section>
+
+<section class="lab" id="practice">
+  <h2>9 · Practice questions</h2>
+  <ol class="plist" id="practiceHost"></ol>
+</section>
+
+<section class="lab" id="report">
+  <h2>10 · Submission guide</h2>
+  <div class="why">
+    <div class="panel"><h3>Pre-lab (14 pts)</h3><p>measure_cc1 and measure_cc2 (AIN14/AIN15, VDD reference), your <code>connect()</code> (returns 1, 2 or 0 using the 0.7–1.31 V window), the do…while that waits for a connection, and the full AI response (code, instructions, assumptions). Bring a USB-C cable and a device to charge.</p></div>
+    <div class="panel"><h3>Lab</h3><p>TA demo of connect/disconnect with energy display (step 20), then your tidy, commented charger code. It’s the culmination of the semester.</p></div>
+  </div>
+</section>
+
+</div>
+<script>
+(()=>{
+
+const TAU=Math.PI*2;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=clamp(x);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
+const lerp=(a,b,k)=>a+(b-a)*k;
+
+let P={};
+function refresh(){const cs=getComputedStyle(document.documentElement);
+  ['--scr','--grid','--grid2','--c1s','--c2s','--curs','--hl','--part','--ink','--muted','--line','--accent','--warn','--ch1','--ch2','--panel','--bg','--f-mono'].forEach(k=>P[k.slice(2)]=cs.getPropertyValue(k).trim());}
+refresh();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',refresh);
+new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+function fmt(v,u,d=3){if(!isFinite(v))return '—';if(v===0)return '0 '+u;const a=Math.abs(v);
+  const pre=[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];
+  for(const [m,p] of pre){if(a>=m*0.9995){return Number((v/m).toPrecision(d))+' '+p+u}}
+  return Number((v/1e-12).toPrecision(d))+' p'+u;}
+const steps125=(lo,hi)=>{const r=[];for(let e=-7;e<=1;e++)for(const m of [1,2,5]){const v=m*Math.pow(10,e);if(v>=lo*0.999&&v<=hi*1.001)r.push(+v.toPrecision(3))}return r};
+const TDIV=steps125(1e-5,1), VDIV=steps125(2e-3,5);
+function fillSelect(sel,list,unit,val){sel.innerHTML=list.map(v=>`<option value="${v}">${fmt(v,unit)}/div</option>`).join('');sel.value=String(val)}
+
+function fit(cv){const dpr=window.devicePixelRatio||1;const w=cv.clientWidth,h=cv.clientHeight;
+  const W=Math.round(w*dpr),H=Math.round(h*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx,w,h};}
+
+// Generic scope: 10 x 8 divisions, screen time from -pos*tdiv to (10-pos)*tdiv, trigger at t=0
+function drawScope(cv,o){
+  const {ctx,w,h}=fit(cv); if(!w)return;
+  const tdiv=o.tdiv,pos=o.pos??5,tL=-pos*tdiv,span=10*tdiv,dx=w/10,dy=h/8;
+  const X=t=>(t-tL)/span*w, T=x=>tL+x/w*span;
+  ctx.fillStyle=P.scr;ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle=P.grid;ctx.lineWidth=1;ctx.setLineDash([1,3]);ctx.beginPath();
+  for(let i=1;i<10;i++){ctx.moveTo(i*dx+.5,0);ctx.lineTo(i*dx+.5,h)}
+  for(let j=1;j<8;j++){ctx.moveTo(0,j*dy+.5);ctx.lineTo(w,j*dy+.5)}
+  ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle=P.grid2;ctx.beginPath();ctx.moveTo(0,h/2+.5);ctx.lineTo(w,h/2+.5);ctx.moveTo(w/2+.5,0);ctx.lineTo(w/2+.5,h);
+  for(let i=0;i<50;i++){const x=i*dx/5+.5;ctx.moveTo(x,h/2-3);ctx.lineTo(x,h/2+3)}
+  for(let j=0;j<40;j++){const y=j*dy/5+.5;ctx.moveTo(w/2-3,y);ctx.lineTo(w/2+3,y)}
+  ctx.stroke();
+  // trigger position marker
+  ctx.fillStyle=P.accent;ctx.beginPath();const tx=X(0);ctx.moveTo(tx-5,0);ctx.lineTo(tx+5,0);ctx.lineTo(tx,7);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
+  const g={ctx,w,h,dx,dy,X,T,tdiv,Y:(v,vdiv,off=0)=>h/2-(v/vdiv)*dy-off*dy};
+  o.under&&o.under(g);
+  const prog=o.progress??1;
+  for(const tr of o.traces){
+    ctx.strokeStyle=tr.color;ctx.lineWidth=tr.width||2;ctx.globalAlpha=tr.alpha??1;
+    ctx.shadowColor=tr.color;ctx.shadowBlur=reduce?0:6;ctx.beginPath();
+    const N=Math.ceil(w*1.5),end=Math.floor(N*prog);
+    for(let i=0;i<=end;i++){const x=i/N*w;const y=g.Y(tr.fn(T(x)),tr.vdiv,tr.off||0);
+      const yc=Math.max(-20,Math.min(h+20,y));i?ctx.lineTo(x,yc):ctx.moveTo(x,yc)}
+    ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;
+    if(prog<1&&!reduce){const x=end/N*w;ctx.fillStyle=tr.color;ctx.beginPath();ctx.arc(x,g.Y(tr.fn(T(x)),tr.vdiv,tr.off||0),3,0,TAU);ctx.fill()}
+  }
+  o.over&&o.over(g);
+  ctx.restore();
+}
+function hline(g,y,dash,color,label,right){const c=g.ctx;c.strokeStyle=color;c.lineWidth=1.3;c.setLineDash(dash);c.beginPath();c.moveTo(0,y);c.lineTo(g.w,y);c.stroke();c.setLineDash([]);
+  if(label){c.font=`11px ${P['f-mono']}`;c.fillStyle=color;c.textAlign=right?'right':'left';c.fillText(label,right?g.w-6:6,y-5)}}
+function vline(g,x,dash,color,label){const c=g.ctx;c.strokeStyle=color;c.lineWidth=1.3;c.setLineDash(dash);c.beginPath();c.moveTo(x,0);c.lineTo(x,g.h);c.stroke();c.setLineDash([]);
+  if(label){c.font=`11px ${P['f-mono']}`;c.fillStyle=color;c.textAlign='left';c.fillText(label,x+4,g.h-8)}}
+function tag(g,x,y,text,color){const c=g.ctx;c.font=`600 12px ${P['f-mono']}`;const m=c.measureText(text).width;
+  x=Math.max(4,Math.min(g.w-m-12,x));c.fillStyle='rgba(10,16,23,.85)';c.fillRect(x,y-14,m+8,19);c.fillStyle=color;c.textAlign='left';c.fillText(text,x+4,y)}
+
+// visibility-driven animation loop
+const vis=new Map();const io=new IntersectionObserver(es=>es.forEach(e=>vis.set(e.target,e.isIntersecting)),{rootMargin:'100px'});
+const anims=[];function anim(el,fn){io.observe(el);anims.push([el,fn]);vis.set(el,true)}
+let t0=performance.now();
+function loop(now){const t=(now-t0)/1000;for(const [el,fn] of anims){if(vis.get(el))fn(t)}requestAnimationFrame(loop)}
+
+
+window.FORMULAS=[{"name": "XOR toggle", "eq": "PORT ^= mask", "when": "Flipping chosen pins without touching others (e.g. PE3 once per loop).", "ex": "0b10100110 ^ 0b00001000 = 0b10101110."}, {"name": "CC divider with a device", "eq": "V_CC = 5 V × R_d / (R_p + R_d)", "when": "Predicting the CC voltage. R_p = 22 kΩ (charger), R_d = 5.1 kΩ (device).", "ex": "5 × 5.1/27.1 = 0.941 V → device present."}, {"name": "CC with an active cable", "eq": "V_CC = 5 V × R_a / (R_p + R_a)", "when": "The CC line that stops in a powered cable (R_a = 1 kΩ).", "ex": "5 × 1/23 = 0.217 V → not a device."}, {"name": "Connection window", "eq": "0.7 V < V_CC < 1.31 V → device", "when": "Writing connect(): return 1 for CC1, 2 for CC2, else 0.", "ex": "(0.94, 5.0) → 1; (5.0, 0.22) → 0."}, {"name": "Charge power", "eq": "P = AVDD × I", "when": "What the second do…while displays.", "ex": "5.06 V × 1.08 A = 5.46 W."}, {"name": "Energy per loop and total", "eq": "E_loop = P × T_loop\nenergy = Σ E_loop", "when": "Steps 16–19. T_loop = PE3 high time on the scope.", "ex": "5.46 W × 0.666 s = 3.64 J per pass."}, {"name": "Energy units", "eq": "1 Wh = 3600 J;  mAh ≈ Wh / V_batt × 1000", "when": "Making sense of the energy shown at disconnect.", "ex": "9 kJ = 2.5 Wh ≈ 650 mAh at 3.85 V."}];
+window.PRACTICE=[{"q": "What is 0b11001010 ^ 0b00001111?", "a": "0b11000101 (197)", "work": "Upper four bits copied (mask 0), lower four flipped: 1010 → 0101."}, {"q": "Which C statement toggles PD2 and nothing else?", "a": "PORTD_OUT ^= 0b00000100;", "work": "Bit 2 mask = 4. XOR flips it; the other bits XOR with 0 stay the same."}, {"q": "A device uses 5.1 kΩ and a charger uses 10 kΩ pull-ups to 5 V (a 3 A charger). What does the CC line read?", "a": "1.69 V", "work": "5 × 5.1/(10 + 5.1) = 1.689 V. A different Rp gives a different voltage; that’s how the charger advertises current."}, {"q": "CC1 = 5.0 V and CC2 = 0.95 V. What should connect() return?", "a": "2", "work": "CC1 is outside 0.7–1.31 V, CC2 is inside → device on CC2."}, {"q": "CC1 = 0.21 V, CC2 = 5.0 V. Is a device connected?", "a": "No (return 0)", "work": "0.21 V is an active cable’s 1 kΩ Ra; 5 V is an open line. Neither is in the window."}, {"q": "The ALR square wave has a +Width of 520 ms and the power is 4.20 W. Energy per loop?", "a": "2.18 J", "work": "4.20 × 0.520 = 2.184 J."}, {"q": "A phone charges at an average 6.0 W for 75 minutes. What energy (kJ) does the project display?", "a": "27.0 kJ", "work": "6.0 × 4500 s = 27 000 J → shows 27.0 after dividing by 1000."}, {"q": "Why must the super capacitor’s long lead go in the square pad?", "a": "It’s polarised; square pad = +", "work": "Like electrolytic caps, a supercap installed backwards is damaged (it can bulge or fail)."}];
+// ---- shared additions for the lab series ----
+const E24=[1.0,1.1,1.2,1.3,1.5,1.6,1.8,2.0,2.2,2.4,2.7,3.0,3.3,3.6,3.9,4.3,4.7,5.1,5.6,6.2,6.8,7.5,8.2,9.1];
+function e24Near(v){const e=Math.floor(Math.log10(v));let best=1e99,bv=v;for(const d of [e-1,e,e+1])for(const m of E24){const c=m*Math.pow(10,d);if(Math.abs(Math.log(c/v))<Math.abs(Math.log(best/v))){best=c;bv=c}}return +bv.toPrecision(3)}
+function logAxes(ctx,w,h,pad,fx,fy,xt,yt,xl,yl){
+  ctx.fillStyle=P.panel;ctx.fillRect(0,0,w,h);ctx.strokeStyle=P.line;ctx.lineWidth=1;ctx.font=`10px ${P['f-mono']}`;ctx.fillStyle=P.muted;
+  ctx.textAlign='center';for(const [v,l] of xt){const x=fx(v);ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,h-pad.b);ctx.stroke();ctx.fillText(l,x,h-pad.b+14)}
+  ctx.textAlign='right';for(const [v,l] of yt){const y=fy(v);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(l,pad.l-5,y+3)}
+  ctx.textAlign='center';ctx.fillText(xl,(pad.l+w-pad.r)/2,h-3);
+  ctx.save();ctx.translate(11,(pad.t+h-pad.b)/2);ctx.rotate(-Math.PI/2);ctx.fillText(yl,0,0);ctx.restore();}
+// General x-y plot. o: {x:[min,max], y:[min,max], logx, xt:[[v,label]], yt, xl, yl, series:[{fn|pts, color, dots, width, dash}], marks:[{x,y,color,label,ring}], hl:[x0,x1]}
+function plot(cv,o){const {ctx,w,h}=fit(cv);if(!w)return null;const pad={l:o.padl||54,r:14,t:12,b:32};
+  const lx=v=>o.logx?Math.log10(v):v;const X0=lx(o.x[0]),X1=lx(o.x[1]);
+  const fx=v=>pad.l+(lx(v)-X0)/(X1-X0)*(w-pad.l-pad.r),fy=v=>pad.t+(1-(v-o.y[0])/(o.y[1]-o.y[0]))*(h-pad.t-pad.b);
+  logAxes(ctx,w,h,pad,fx,fy,o.xt,o.yt,o.xl,o.yl);
+  ctx.save();ctx.beginPath();ctx.rect(pad.l,pad.t,w-pad.l-pad.r,h-pad.t-pad.b);ctx.clip();
+  if(o.hl){ctx.fillStyle=P.hl;ctx.fillRect(fx(o.hl[0]),pad.t,fx(o.hl[1])-fx(o.hl[0]),h-pad.t-pad.b)}
+  for(const s of o.series){ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=s.width||2.2;ctx.setLineDash(s.dash||[]);
+    let pts=s.pts;if(s.fn){pts=[];for(let i=0;i<=300;i++){const xv=o.logx?Math.pow(10,X0+(X1-X0)*i/300):o.x[0]+(o.x[1]-o.x[0])*i/300;pts.push([xv,s.fn(xv)])}}
+    if(s.line!==false){ctx.beginPath();pts.forEach(([a,b],i)=>{const X=fx(a),Y=fy(b);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke()}
+    ctx.setLineDash([]);if(s.dots)for(const [a,b] of pts){ctx.beginPath();ctx.arc(fx(a),fy(b),s.r||3.5,0,TAU);ctx.fill()}}
+  ctx.restore();
+  for(const m of o.marks||[]){const X=fx(m.x),Y=fy(m.y);ctx.strokeStyle=m.color||P.accent;ctx.fillStyle=m.color||P.accent;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,m.ring?7:4,0,TAU);m.ring?ctx.stroke():ctx.fill();
+    if(m.label){ctx.font=`600 11px ${P['f-mono']}`;const right=X>w*0.65;ctx.textAlign=right?'right':'left';ctx.fillText(m.label,X+(right?-10:10),Math.max(pad.t+12,Y-8))}}
+  return {fx,fy,pad,w,h,ctx};}
+// Formula cards from window.FORMULAS
+function renderFormulas(el,list){el.innerHTML=list.map(f=>`<div class="fcard"><h3>${f.name}</h3><div class="eq">${f.eq}</div><p class="when"><b>Use it when:</b> ${f.when}</p>${f.vars?`<dl class="vars">${f.vars.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`:''}${f.ex?`<p class="ex"><b>Example</b>${f.ex}</p>`:''}</div>`).join('')}
+const fEl=document.getElementById('formulasHost');if(fEl&&window.FORMULAS)renderFormulas(fEl,window.FORMULAS);
+
+const NS='http://www.w3.org/2000/svg';
+const zig=(x,y0,y1)=>{const n=6,h=(y1-y0)/(n+1);let d=`M${x} ${y0} v${h/2}`;for(let i=0;i<n;i++)d+=` l${i%2?-8:8} ${h/2} l${i%2?8:-8} ${h/2}`;return d+` V${y1}`};
+const zigH=(y,x0,x1)=>{const n=6,w=(x1-x0)/(n+1);let d=`M${x0} ${y} h${w/2}`;for(let i=0;i<n;i++)d+=` l${w/2} ${i%2?-7:7} l${w/2} ${i%2?7:-7}`;return d+` H${x1}`};
+const src=(cx,cy,lbl)=>`<circle cx="${cx}" cy="${cy}" r="16" class="wire"/><text x="${cx}" y="${cy-4}" text-anchor="middle" class="lbl">+</text><text x="${cx}" y="${cy+11}" text-anchor="middle" class="lbl">−</text><text x="${cx-22}" y="${cy+4}" text-anchor="end" class="lbl">${lbl}</text>`;
+const meter=(cx,cy,l)=>`<circle cx="${cx}" cy="${cy}" r="15" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/><text x="${cx}" y="${cy+5}" text-anchor="middle" style="fill:var(--accent);font-size:14px;font-weight:600">${l}</text>`;
+// moving dots along SVG paths
+function dotLayer(svg,specs){const g=document.createElementNS(NS,'g');svg.appendChild(g);const ds=[];
+  for(const s of specs){const p=svg.querySelector('#'+s.id);if(!p)continue;const L=p.getTotalLength();const n=Math.max(3,Math.round(L/s.gap||L/20));
+    for(let i=0;i<n;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r','2.6');c.setAttribute('fill',s.color||'var(--accent)');g.appendChild(c);ds.push({c,p,L,s:i*L/n,spec:s})}}
+  return t=>{for(const d of ds){const sp=d.spec.speed();const pos=((d.s+(reduce?0:t)*sp)%d.L+d.L)%d.L;const pt=d.p.getPointAtLength(pos);d.c.setAttribute('cx',pt.x);d.c.setAttribute('cy',pt.y);d.c.setAttribute('opacity',sp===0?0:0.9)}}}
+
+// resistor & part drawings (BAND index 10 = gold)
+const BAND=['#111','#7a4a1e','#d32f2f','#f57c00','#fdd835','#2e7d32','#1e63d6','#7b3fb5','#8a8a8a','#f4f4f4','#c9a227'];
+const resSVG=b=>`<svg viewBox="0 0 160 40"><line x1="0" y1="20" x2="160" y2="20" stroke="#9aa3ad" stroke-width="3"/><rect x="38" y="8" width="84" height="24" rx="10" fill="${b.length>4?'#9cc3e6':'#d8c49a'}"/>${b.map((c,i)=>`<rect x="${(i===b.length-1?100:50)+(i===b.length-1?6:i*13)}" y="8" width="7" height="24" fill="${BAND[c]}"/>`).join('')}</svg>`;
+function renderPractice(el,list){el.innerHTML=list.map(p=>`<li><div class="q">${p.q}</div><details><summary>Show answer</summary><div class="ans">${p.a}</div><div class="work">${p.work}</div></details></li>`).join('')}
+const pEl=document.getElementById('practiceHost');if(pEl&&window.PRACTICE)renderPractice(pEl,window.PRACTICE);
+
+/* ---- MCU helpers shared by Labs 8–12 ---- */
+const SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg',A:'abcefg',b:'fgcde',C:'afed',c:'ged',d:'bcdeg',E:'afged',F:'afge',h:'fgec',H:'fbgec',L:'fed',n:'ceg',o:'cdeg',P:'abfge',r:'eg',S:'afgcd',t:'fged',U:'bcdef',u:'cde',y:'fgbcd','-':'g',' ':''};
+function seg7Digit(ch,dp){const on=s=>SEG[ch]!=null&&SEG[ch].includes(s)?' on':'';
+  return `<svg viewBox="0 0 56 96" aria-hidden="true"><polygon class="s${on('a')}" points="10,4 44,4 38,10 16,10"/><polygon class="s${on('b')}" points="46,6 46,44 40,40 40,12"/><polygon class="s${on('c')}" points="46,52 46,90 40,84 40,56"/><polygon class="s${on('d')}" points="10,92 44,92 38,86 16,86"/><polygon class="s${on('e')}" points="8,52 8,90 14,84 14,56"/><polygon class="s${on('f')}" points="8,6 8,44 14,40 14,12"/><polygon class="s${on('g')}" points="12,48 16,44 38,44 42,48 38,52 16,52"/><circle class="s${dp?' on':''}" cx="52" cy="90" r="3.5"/></svg>`}
+function seg7(el,chars,dps=[]){el.innerHTML=chars.map((c,i)=>seg7Digit(String(c),dps[i])).join('');el.setAttribute('aria-label','Display shows '+chars.join(''))}
+function leds(el,list){el.innerHTML=list.map(l=>`<div class="led${l.on?' on':''}${l.cls?' '+l.cls:''}"><i></i>${l.name}</div>`).join('')}
+function bitsUI(el,regs,onChange){/* regs:[{name,val}] */
+  const draw=()=>{let h='<span></span>'+[7,6,5,4,3,2,1,0].map(b=>`<span class="bn">${b}</span>`).join('');
+    regs.forEach((r,ri)=>{h+=`<span class="reg">${r.name}</span>`+[7,6,5,4,3,2,1,0].map(b=>{const v=(r.val>>b)&1;return `<button data-r="${ri}" data-b="${b}" class="${v?'one':''}" aria-label="${r.name} bit ${b} = ${v}">${v}</button>`}).join('')});
+    el.innerHTML=h;el.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{const r=regs[+bt.dataset.r];r.val^=1<<+bt.dataset.b;draw();onChange&&onChange()})};
+  draw();return draw}
+const bin8=v=>'0b'+(v&255).toString(2).padStart(8,'0');
+function codeHTML(src,hl=[]){const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return src.split('\n').map((l,i)=>{let e=esc(l).replace(/(\/\/.*)$/,'<span class="c">$1</span>').replace(/\b(while|if|else|for|do|return|void|int|char|float|unsigned|#define|#include)\b/g,'<span class="k">$1</span>');return hl.includes(i)?`<span class="hl">${e}</span>`:e}).join('\n')}
+function checklist(el){el.querySelectorAll('li').forEach(li=>{const cb=li.querySelector('input');if(cb)cb.onchange=()=>li.classList.toggle('done',cb.checked)})}
+document.querySelectorAll('ol.checklist,ul.checklist').forEach(checklist);
+
+/* ===== Lab 12 ===== */
+/* 1. XOR */
+const XR=[{name:'PORT',val:0b10100110},{name:'mask',val:0b00001000}];
+function xShow(op){const a=XR[0].val,m=XR[1].val;$('#xOut').innerHTML=`  PORT   ${bin8(a)}\n${op||'^'} mask   ${bin8(m)}\n  ───────────────────\n  result ${bin8(op==='|'?(a|m):(a^m))}   <span class="c">// ${op==='|'?'OR sets the masked bits':'XOR flips the masked bits'}</span>`}
+const xDraw=bitsUI($('#xBits'),XR,()=>xShow());xShow();
+$('#xApply').onclick=()=>{XR[0].val^=XR[1].val;xDraw();xShow('^')};$('#xOr').onclick=()=>{xShow('|')};
+
+/* 2. CC detection */
+const RP=22e3,RD=5.1e3,RA=1e3,VDD=5;
+const CB=[['no cable',0],['default cable',1],['active (powered) cable',2]],DV=[['no device',0],['device (5.1 kΩ)',1]],FP=[['plug normal',0],['plug flipped',1]];
+let cbI=1,dvI=1,fpI=0;
+function tabset(el,list,get,set){el.innerHTML=list.map(l=>`<button>${l[0]}</button>`).join('');el.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{set(i);ccUpd()})}
+tabset($('#ccCable'),CB,()=>cbI,i=>cbI=i);tabset($('#ccDev'),DV,()=>dvI,i=>dvI=i);tabset($('#ccFlip'),FP,()=>fpI,i=>fpI=i);
+function ccV(){// line that crosses = CC1 if normal, CC2 if flipped
+  let v=[VDD,VDD];if(cbI===0)return v;const x=fpI?1:0,o=1-x;
+  if(dvI)v[x]=VDD*RD/(RP+RD);if(cbI===2)v[o]=VDD*RA/(RP+RA);return v}
+const conn=(a,b)=>a>0.7&&a<1.31?1:(b>0.7&&b<1.31?2:0);
+function ccUpd(){[['#ccCable',cbI],['#ccDev',dvI],['#ccFlip',fpI]].forEach(([s,k])=>$(s).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k)));
+  const [c1,c2]=ccV();const r=conn(c1,c2);
+  $('#ccOut').innerHTML=`<dt>CC1 (AIN14)</dt><dd class="hot">${c1.toFixed(3)} V</dd><dt>CC2 (AIN15)</dt><dd class="hot">${c2.toFixed(3)} V</dd><dt>connect(cc1, cc2)</dt><dd class="hot">${r}</dd><dt>USB port</dt><dd>${r?'ON (PORTC_OUT = 0b11011111)':'OFF'}</dd>`;
+  leds($('#ccLed'),[{name:'USB LED',on:!!r,cls:'usb'}]);
+  $('#ccMsg').innerHTML=r?`Device found on CC${r}. Turn the port on.`:(cbI===0?'Nothing plugged in: both lines pulled up to 5 V.':dvI===0?(cbI===2?'Active cable alone: one line ~0.22 V (cable’s 1 kΩ), the other 5 V. No device → stay off.':'Cable alone: both lines 5 V. Stay off.'):'');
+  const x=fpI?1:0;const s=$('#ccSvg');const yy=[50,130];let g='';
+  [0,1].forEach(i=>{const y=yy[i];g+=`<text x="4" y="${y-24}" class="lbl">5 V</text><path d="${zig(30,y-40,y-6)}" class="wire"/><text x="44" y="${y-18}" class="lbl">22k R${9+i}</text><line x1="30" y1="${y}" x2="${cbI?400:180}" y2="${y}" stroke="${cbI&&i===x?'var(--accent)':'var(--ink)'}" stroke-width="2"/><circle cx="30" cy="${y}" r="3" fill="var(--ink)"/><text x="100" y="${y-6}" class="lbl">CC${i+1} ${[c1,c2][i].toFixed(2)} V</text>`});
+  g+=`<rect x="180" y="20" width="120" height="150" rx="10" fill="none" stroke="var(--line)" stroke-dasharray="4 3"/><text x="240" y="186" text-anchor="middle" class="lbl">${cbI?'cable':'(no cable)'}</text>`;
+  if(cbI===2){const y=yy[1-x];g+=`<path d="${zig(250,y,y+34)}" class="wire"/><text x="262" y="${y+24}" class="lbl">1k Ra</text>`}
+  if(cbI&&dvI){const y=yy[x];g+=`<path d="${zig(400,y,y+40)}" class="wire"/><text x="352" y="${y+30}" class="lbl">5.1k</text><text x="370" y="14" class="lbl">device</text>`}
+  if(cbI&&!dvI){g+=`<text x="330" y="14" class="lbl">(no device)</text>`}
+  s.innerHTML=g}
+$('#ccCode').innerHTML=codeHTML(`char connect (float cc1, float cc2)
+{
+    if (cc1 > 0.7 && cc1 < 1.31)  return 1;   // device on CC1
+    else if (/* same test for cc2 */)  return 2;
+    else                            return 0;   // nothing valid
+}`);
+ccUpd();
+
+/* 3. detect loop */
+const DT={phone:false,st:0,last:null,flash:0};
+$('#dPlug').onclick=()=>{DT.phone=true};$('#dUnplug').onclick=()=>{DT.phone=false};
+const DSRC=`while (1)
+{
+    do {                                   // 1. wait for a device
+        cc1 = measure_cc1 ();  show cc1;  _delay_ms (…);
+        cc2 = measure_cc2 ();  show cc2;  _delay_ms (…);
+    } while (connect (cc1, cc2) == 0);
+    PORTC_OUT = 0b11011111;               // 2. port ON (Q6)
+    energy = 0;
+    do {                                   // 3. charge while connected
+        power = AVDD_cal*measure_AVDD() * curr_cal*measure_current();
+        show power;  PORTE_OUT ^= 0b00001000;   // toggle PE3 (ALR)
+        energy = energy + power * loop_time;
+        cc1 = measure_cc1 ();  cc2 = measure_cc2 ();
+    } while (connect (cc1, cc2) != 0);
+    PORTC_OUT = 0b11111111;               // 4. port OFF
+    show energy / 1000 (kJ) for a while;
+}`;
+anim($('#dSeg'),t=>{const dt=DT.last==null?0:Math.min(0.1,t-DT.last);DT.last=t;
+  const prev=DT.st;
+  if(DT.st===0&&DT.phone)DT.st=1; else if(DT.st===1&&!DT.phone){DT.st=2;DT.flash=3}
+  if(DT.st===2){DT.flash-=dt;if(DT.flash<=0)DT.st=0}
+  if(DT.st===1){DT.e=(DT.e||0)+5.45*dt*60}else if(prev!==1&&DT.st===1)DT.e=0;
+  if(DT.st===0&&DT.phone===false&&prev===2)DT.e=0;
+  const hl=DT.st===0?[2,3,4,5]:DT.st===1?[8,9,10,11,12,13,14,15]:[16,17];
+  $('#dCode').innerHTML=codeHTML(DSRC,hl);
+  if(DT.st===0){const k=Math.floor(t/0.8)%2;seg7($('#dSeg'),k?['5','0','0',' ']:['5','0','0',' '],[true,false,false,false])}
+  else if(DT.st===1){seg7($('#dSeg'),['5','4','5',' '],[true,false,false,false])}
+  else{const kj=((DT.e||0)/1000).toFixed(2);seg7($('#dSeg'),kj.replace('.','').padStart(3,'0').slice(-3).split('').concat(['']),[true,false,false,false])}
+  leds($('#dLed'),[{name:'USB LED',on:DT.st===1,cls:'usb'},{name:'ALR (PE3)',on:DT.st===1&&Math.floor(t/0.666)%2===0}])});
+
+/* 4. energy */
+function eUpd(){const T=+$('#eT').value,Pw=+$('#eP').value,M=+$('#eM').value;$('#eTv').textContent=(T*1000).toFixed(0)+' ms';$('#ePv').textContent=Pw.toFixed(2)+' W';$('#eMv').textContent=M+' min';
+  const eLoop=Pw*T,n=Math.round(M*60/T),E=Pw*M*60;
+  $('#eOut').innerHTML=`<dt>energy per loop</dt><dd class="hot">${eLoop.toFixed(3)} J = P × T</dd><dt>loops in ${M} min</dt><dd>${n}</dd><dt>total energy</dt><dd class="hot">${E.toFixed(0)} J = ${(E/1000).toFixed(2)} kJ shown</dd><dt>battery terms</dt><dd>${(E/3600).toFixed(2)} Wh ≈ ${(E/3600/3.85*1000).toFixed(0)} mAh at 3.85 V</dd>`;
+  drawScope($('#cvE'),{tdiv:T/2.5,pos:1,traces:[{fn:x=>{const k=Math.floor((x+10*T)/T);return (k%2===0)?3.3:0},vdiv:2,color:P.c1s,off:-2}],
+    over:g=>{const x1=g.X(0),x2=g.X(T);vline(g,x1,[3,3],P.curs,'X1');vline(g,x2,[8,4],P.curs,'X2');tag(g,(x1+x2)/2-40,g.h*0.2,`+Width ${(T*1000).toFixed(0)} ms`,P.c1s)}});
+  $('#eStrip').innerHTML=`<span class="c1">CH1 2.00 V/div</span><span>${fmt(T/2.5,'s')}/div</span><span>Trig ↑ 1.5 V, Normal</span><span>+Width(1): ${(T*1000).toFixed(1)} ms</span>`}
+['#eT','#eP','#eM'].forEach(s=>$(s).addEventListener('input',eUpd));eUpd();addEventListener('resize',eUpd);
+
+/* 6. parts */
+const PARTS=[
+ {id:'J1',svg:'<svg viewBox="0 0 160 40"><rect x="50" y="6" width="60" height="28" rx="3" fill="#2b2f36"/><circle cx="64" cy="20" r="8" fill="#0b0d10"/><circle cx="64" cy="20" r="2" fill="#c7ccd2"/></svg>',name:'2.1 × 5.5 mm power jack',warn:true,rec:'Black barrel connector with a round opening; stiff pins.',loc:'Solder side (back) of the board; held in the fixture recess near the first “E”.',ori:'Opening toward the board edge. Solder the pin near “center” first, in the fixture.',pur:'Where the 5 V, 10 W wall adapter plugs in.'},
+ {id:'C1',svg:'<svg viewBox="0 0 160 40"><rect x="60" y="2" width="40" height="28" rx="6" fill="#1e63d6"/><line x1="72" y1="30" x2="72" y2="40" stroke="#9aa3ad" stroke-width="3"/><line x1="88" y1="30" x2="88" y2="36" stroke="#9aa3ad" stroke-width="3"/><text x="70" y="20" style="fill:#fff;font:700 12px monospace">+</text></svg>',name:'0.47 F super capacitor',warn:true,rec:'Coin-like can marked 0.47F 5.5V, one long and one short lead.',loc:'Its outline with one square pad.',ori:'<b>Longer lead (+) through the square pad.</b> Polarised: backwards it fails.',pur:'Stores enough energy to keep the clock counting through a short power blip.'},
+ {id:'R17',svg:resSVG([2,4,1,10]),name:'240 Ω',rec:'Red, yellow, brown, gold.',loc:'R17.',ori:'Either way.',pur:'Limits the inrush current when the empty supercap first charges.'}];
+function partShow(i){const p=PARTS[i];$('#parts').querySelectorAll('.part').forEach((e,k)=>e.classList.toggle('on',k===i));
+  $('#partDetail').innerHTML=`<h3>${p.id} · ${p.name} ${p.warn?'<span class="pill warn">orientation matters</span>':'<span class="pill">no polarity</span>'}</h3><p><b>Recognise:</b> ${p.rec}</p><p><b>Location:</b> ${p.loc}</p><p><b>Orientation:</b> ${p.ori}</p><p><b>Purpose:</b> ${p.pur}</p>`}
+$('#parts').innerHTML=PARTS.map((p,i)=>`<button class="part" data-i="${i}">${p.svg}<b>${p.id}</b>${p.name}</button>`).join('');$('#parts').querySelectorAll('.part').forEach(b=>b.onclick=()=>partShow(+b.dataset.i));partShow(1);
+
+requestAnimationFrame(loop);
+})();
+</script>
+
+</html>
