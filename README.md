@@ -2,7 +2,7 @@
 
 **Interactive page:** https://cad281.github.io/ese123-lab12/
 
-All labs: [⌂ Home](https://cad281.github.io/ese123-fall2026/) · [Lab 1: DC Power & Ohm's Law](https://cad281.github.io/ese123-lab1/) · [Lab 2: Digital Multimeter](https://cad281.github.io/ese123-lab2/) · [Lab 3: SPICE & Soldering](https://cad281.github.io/ese123-lab3/) · [Lab 4: Function Generator & Scope](https://cad281.github.io/ese123-lab4/) · [Lab 5: Capacitors & Scope](https://cad281.github.io/ese123-lab5/) · [Lab 6: Operational Amplifiers](https://cad281.github.io/ese123-lab6/) · [Lab 7: Assembly Language & Buzzer](https://cad281.github.io/ese123-lab7/) · [Lab 8: SOS in C](https://cad281.github.io/ese123-lab8/) · [Lab 9: Stopwatch & Timer](https://cad281.github.io/ese123-lab9/) · [Lab 10: Crystal & Clock](https://cad281.github.io/ese123-lab10/) · [Lab 11: ADC & USB Charger](https://cad281.github.io/ese123-lab11/) · [Lab 12: USB-C & Final Assembly](https://cad281.github.io/ese123-lab12/)
+All labs: [⌂ Home](https://cad281.github.io/ese123-fall2026/) · [Lecture notes](https://cad281.github.io/ese123-fall2026/lecture/) · [Lab 1: DC Power & Ohm's Law](https://cad281.github.io/ese123-lab1/) · [Lab 2: Digital Multimeter](https://cad281.github.io/ese123-lab2/) · [Lab 3: SPICE & Soldering](https://cad281.github.io/ese123-lab3/) · [Lab 4: Function Generator & Scope](https://cad281.github.io/ese123-lab4/) · [Lab 5: Capacitors & Scope](https://cad281.github.io/ese123-lab5/) · [Lab 6: Operational Amplifiers](https://cad281.github.io/ese123-lab6/) · [Lab 7: Assembly Language & Buzzer](https://cad281.github.io/ese123-lab7/) · [Lab 8: SOS in C](https://cad281.github.io/ese123-lab8/) · [Lab 9: Stopwatch & Timer](https://cad281.github.io/ese123-lab9/) · [Lab 10: Crystal & Clock](https://cad281.github.io/ese123-lab10/) · [Lab 11: ADC & USB Charger](https://cad281.github.io/ese123-lab11/) · [Lab 12: USB-C & Final Assembly](https://cad281.github.io/ese123-lab12/)
 
 A TA-written guide for ESE 123 students: **what** you do in Pre-lab 12 and Lab 12, **why** it works, and **how** to do it step by step. The interactive page flips bits with XOR, shows the CC-line voltages for every cable/device/orientation combination, runs the connect → charge → disconnect loop, turns the PE3 square wave into energy, and walks through the final assembly.
 
@@ -217,3 +217,112 @@ energy = Σ E_loop
 
 - **Pre-lab:** measure_cc1 (2), measure_cc2 (2), do…while (5), AI response with code, instructions, assumptions (5).
 - **Lab:** TA demo of detect/disconnect + energy; submit your commented code.
+
+<!--XQ-START-->
+## Lecture notes & exam practice
+
+Read first (from the [ESE 123 lecture notes](https://cad281.github.io/ese123-fall2026/lecture/)):
+
+- [12. Capacitors](https://cad281.github.io/ese123-fall2026/lecture/#cap): A capacitor is two conductors separated by an insulator. Charge piles up on the plates: q = C·v. Current through it depends on how fast the …
+- [19. The ADC, functions & measuring energy](https://cad281.github.io/ese123-fall2026/lecture/#adc): The analog-to-digital converter turns 0 to Vref into a number 0–1023 (10 bits): V = Vref·code/1023. Averaging many readings beats noise. Wra…
+- [20. USB, USB-C charging, do/while, XOR & the complete code](https://cad281.github.io/ese123-fall2026/lecture/#usb): USB grew from data cables to power delivery. A USB-C port must not apply power until it knows a device is attached: it reads the CC lines. T…
+
+### Exam-style questions for Lab 12
+
+**Q1** (Final review Q1 (≈ practice Q6)). USB-C charging poses challenges not present in earlier USB standards. Select all that apply.USB-C cables may contain chipsUSB-C cables must contain chipsUSB-C cables can be inserted either way around, potentially reversing the polarityUSB-C can provide currents that are dangerous for some cablesUSB-C does not identify charging roles with different connectorsUSB-C can provide voltages that are dangerous for some devices
+
+<details><summary>Answer</summary>
+
+**May contain chips ✔ · Dangerous currents for cables ✔ · Roles not set by connector ✔ · Dangerous voltages for devices ✔**. Not "must contain chips" (only e-marked 5 A or active cables do). Flipping the plug does not reverse polarity; the pinout is symmetric.
+
+</details>
+
+**Q2** (Practice Q6). Same question, four options: dangerous voltages for devices · dangerous currents for cables · does not identify charging roles with different connectors · reversible insertion may reverse polarity.
+
+<details><summary>Answer</summary>
+
+**First three ✔ · polarity reversal ✘**. The student in the sample lost points for missing "does not identify charging roles with different connectors". Both ends are the same plug, so source and sink are found through the CC lines.
+
+</details>
+
+**Q3** (Practice Q5). Which applies to the detection of a USB-C device for charging?Both CC lines must be pulled downOne of the CC lines will be pulled down to indicate a device is connectedConnection is detected only after the device draws powerDevice connection is not detected
+
+<details><summary>Answer</summary>
+
+**One of the CC lines is pulled down**. The cable carries only one CC wire through; which one is pulled down also tells the plug orientation.
+
+</details>
+
+**Q4** (Final review Q22). CC1 measures 1.032 V and CC2 measures 4.96 V. What is connected to your project?Another USB power supplyNothingA chargeable USB device with a passive cableA chargeable USB device with an active cable
+
+<details><summary>Answer</summary>
+
+**A chargeable USB device with a passive cable**. CC1 ≈ 1 V means the sink's Rd pull-down is present: a device is attached. CC2 stays at the full pull-up, so there is no Ra load from an active (e-marked) cable: the cable is passive.
+
+</details>
+
+**Q5** (Practice set Q8 · USB-C & power). Your project measures 0.227 V on CC1 and 5.00 V on CC2. What is connected? (passive cable + device / active cable + device / active cable / passive cable / nothing)
+
+<details><summary>Answer</summary>
+
+**An active cable**. ≈0.2 V on one CC line = Ra (active cable e-marker); 5 V on the other = open, no Rd → no device.
+
+</details>
+
+**Q6** (Practice set Q23 · USB-C & power). When is USB charging permitted? (select all; CC1/CC2 voltages) 0.2/1.4, 0.2/5.0, 1.4/0.2, 1.4/5.0, 5.0/0.2, 5.0/1.4, 5.0/5.0
+
+<details><summary>Answer</summary>
+
+**0.2/1.4, 1.4/0.2, 1.4/5.0, 5.0/1.4**. Charging needs a device (Rd ≈ 1.4 V) on one CC line; the other may be open (5 V) or an active cable (0.2 V).
+
+</details>
+
+**Q7** (Final review Q23). Upon disconnection of a chargeable USB device, your project: (select all that are true)Displays the battery capacity in mAhDisconnects power from the USB-C portDisplays the total energy consumed during the charging operationDisplays the power delivered by the USB-C port
+
+<details><summary>Answer</summary>
+
+**Disconnects power ✔ · Displays total energy consumed ✔**. Power delivered is shown while charging, not after. The project never knows the battery's mAh rating.
+
+</details>
+
+**Q8** (Final review Q24). A super capacitor: (select all that are true)Prevents back filling of the power supplyIs polarHas a lot of capacitanceStores energy to keep the clock running for a brief power interruption
+
+<details><summary>Answer</summary>
+
+**Is polar ✔ · Lots of capacitance ✔ · Keeps the clock running ✔**. Blocking back-flow is a diode's job, not the capacitor's.
+
+</details>
+
+**Q9** (Practice Q1). What is 134 (decimal) XOR 0b00000011? Answer in decimal.
+
+<details><summary>Answer</summary>
+
+**133**. 134 = 1000 0110. XOR 0000 0011 flips the two low bits → 1000 0101 = 133.
+
+</details>
+
+**Q10** (Practice set Q11 · C code). What is 0b00001011 ^ 0b01000111 as a decimal number?
+
+<details><summary>Answer</summary>
+
+**76**. XOR: 0b01001100 = 64 + 8 + 4 = 76.
+
+</details>
+
+**Q11** (Practice set Q10 · USB-C & power). Lab 12 USB charger: each loop pass takes 0.666 s. AVDD = 5.065 V, USB current = 1.076 A. Energy delivered in one pass (J)?
+
+<details><summary>Answer</summary>
+
+**3.6297 J**. E = V·I·t = 5.065 × 1.076 × 0.666 = 3.6297 J.
+
+</details>
+
+**Q12** (Practice set Q32 · USB-C & power). A constant 2.048 W is delivered for 40 minutes. How many joules?
+
+<details><summary>Answer</summary>
+
+**4,915 J**. E = P·t = 2.048 × 2400 s = 4915 J.
+
+</details>
+
+<!--XQ-END-->
